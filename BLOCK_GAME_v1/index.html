@@ -1,0 +1,1562 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>方塊體積冒險</title>
+  <!-- 引入 Google Fonts: Fredoka 與 Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  
+  <style>
+    /* =========================================
+       基礎色彩與版面設定 (整合 style.css)
+       ========================================= */
+    :root {
+      --ink: #193244;
+      --green: #3c9e5f;
+      --deep: #20623e;
+      --sky: #d9f4ff;
+      --orange: #ffad42;
+      --shadow: 0 10px 0 #183c35;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Noto Sans TC', sans-serif;
+      color: var(--ink);
+      background: var(--sky);
+      overflow-x: hidden;
+    }
+
+    button, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* 單頁畫面切換控制 */
+    .screen {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* =========================================
+       首頁主視覺 (#welcome)
+       ========================================= */
+    .hero-screen {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(#72c9ed 0 69%, #5cae50 69%);
+      padding: 9vh 8%;
+      isolation: isolate;
+    }
+
+    .hero-card, .form-card, .finish-card, .login-card {
+      position: relative;
+      z-index: 2;
+      background: #fffdf5ef;
+      border: 4px solid white;
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      max-width: 680px;
+      padding: 42px;
+      margin: auto;
+      text-align: center;
+    }
+
+    .logo-cube {
+      background: var(--green);
+      color: white;
+      width: 58px;
+      height: 58px;
+      margin: auto;
+      border-radius: 15px;
+      font-size: 40px;
+      line-height: 58px;
+      box-shadow: inset -6px -6px #257446;
+      user-select: none;
+    }
+
+    .eyebrow {
+      font: 700 12px Fredoka, sans-serif;
+      letter-spacing: 2px;
+      color: var(--deep);
+      margin: 12px 0 4px;
+    }
+
+    h1, h2, h3 {
+      font-family: Fredoka, 'Noto Sans TC', sans-serif;
+      margin: .2em 0;
+    }
+
+    h1 {
+      font-size: clamp(40px, 7vw, 68px);
+    }
+
+    h2 {
+      font-size: clamp(27px, 4vw, 40px);
+    }
+
+    .lead {
+      font-size: 17px;
+      line-height: 1.8;
+    }
+
+    .info-chips {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 24px 0;
+    }
+
+    .info-chips span, .level-tag {
+      border-radius: 20px;
+      padding: 6px 11px;
+      background: #e0f2e4;
+      color: #267542;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .primary, .outline, .danger {
+      border: 0;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 17px;
+      padding: 14px 25px;
+      transition: .18s;
+    }
+
+    .primary {
+      background: var(--orange);
+      color: #552f00;
+      box-shadow: 0 5px 0 #cf7a1b;
+    }
+
+    .primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #cf7a1b;
+    }
+
+    .primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #cf7a1b;
+    }
+
+    .text-btn, .back {
+      border: 0;
+      background: none;
+      color: #27678a;
+      text-decoration: underline;
+      margin: 16px auto 0;
+      display: block;
+      font-weight: 700;
+    }
+
+    .back {
+      margin: 0;
+      display: inline-block;
+    }
+
+    /* 背景裝飾元素 */
+    .sun {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      background: #fff2a2;
+      border-radius: 50%;
+      right: 13%;
+      top: 9%;
+      box-shadow: 0 0 40px #fff2a2aa;
+    }
+
+    .cloud {
+      position: absolute;
+      background: #fff;
+      border-radius: 30px;
+      width: 160px;
+      height: 35px;
+      opacity: .85;
+    }
+
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+    }
+
+    .cloud::before {
+      width: 65px;
+      height: 65px;
+      top: -32px;
+      left: 25px;
+    }
+
+    .cloud::after {
+      width: 48px;
+      height: 48px;
+      top: -20px;
+      right: 28px;
+    }
+
+    .c1 {
+      top: 25%;
+      left: 8%;
+    }
+
+    .c2 {
+      top: 47%;
+      right: 7%;
+      transform: scale(.7);
+    }
+
+    .grass {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 31%;
+      background: repeating-linear-gradient(90deg, #439342 0 32px, #4ba04a 32px 64px);
+    }
+
+    /* =========================================
+       問卷與登入頁面 (#pretest, #posttest, #login)
+       ========================================= */
+    .form-screen, .login-screen {
+      padding: 42px 16px;
+      background: linear-gradient(135deg, #e5f9ff, #f5f0d7);
+    }
+
+    .form-card {
+      text-align: left;
+      max-width: 730px;
+      box-shadow: 0 8px 0 #c5d9dc;
+    }
+
+    .form-card > p {
+      margin-top: 0;
+      color: #55717c;
+    }
+
+    .step {
+      font-weight: 900;
+      color: var(--green);
+      font-size: 14px;
+    }
+
+    form {
+      margin-top: 26px;
+    }
+
+    label, fieldset {
+      display: block;
+      margin: 22px 0;
+      font-weight: 700;
+    }
+
+    input, textarea {
+      display: block;
+      margin-top: 8px;
+      width: 100%;
+      border: 2px solid #bdd0d3;
+      border-radius: 10px;
+      padding: 12px;
+      background: white;
+      color: var(--ink);
+      transition: border-color .2s;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--green);
+    }
+
+    fieldset {
+      border: 0;
+      padding: 14px;
+      background: #f5faf8;
+      border-radius: 14px;
+    }
+
+    legend {
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .likert {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: #587078;
+      font-weight: 500;
+    }
+
+    .radios {
+      flex: 1;
+      display: flex;
+      justify-content: space-around;
+    }
+
+    .radios label {
+      font-size: 0;
+      margin: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .radios input {
+      appearance: none;
+      margin: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #8ba5a4;
+      padding: 0;
+      cursor: pointer;
+      transition: .15s;
+    }
+
+    .radios input:hover {
+      border-color: var(--green);
+      transform: scale(1.1);
+    }
+
+    .radios input:checked {
+      border: 7px solid var(--green);
+      background: #fff;
+    }
+
+    /* =========================================
+       體積積木互動遊戲 (#game & 整合 volume.css)
+       ========================================= */
+    .game-screen {
+      position: relative;
+      overflow: hidden;
+      background: #93d7ef;
+      height: 100vh;
+      min-height: 620px;
+    }
+
+    #gameCanvas {
+      position: absolute;
+      inset: 0;
+      overflow: auto;
+      background: linear-gradient(#8bd4f3, #c9eff8);
+      padding: 100px 310px 80px 20px;
+      display: grid;
+      place-items: start center;
+    }
+
+    .hud {
+      position: absolute;
+      z-index: 2;
+    }
+
+    .hud.top {
+      top: 18px;
+      left: 22px;
+      right: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      text-shadow: 0 2px 2px #163c45;
+      pointer-events: none;
+    }
+
+    .hud.top h2 {
+      font-size: 27px;
+    }
+
+    .scorebar {
+      background: #fff;
+      color: var(--ink);
+      text-shadow: none;
+      padding: 11px 18px;
+      border-radius: 15px;
+      font-weight: 900;
+      font-size: 18px;
+      box-shadow: 0 4px 0 #163c4533;
+    }
+
+    .mission {
+      left: auto;
+      right: 22px;
+      top: 115px;
+      bottom: auto;
+      width: 270px;
+      background: #fffdf3ef;
+      border: 3px solid white;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 6px 0 #163c4522;
+    }
+
+    .mission .guide {
+      font-size: 40px;
+      float: right;
+    }
+
+    .mission p {
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .formula {
+      clear: both;
+      background: #e8f3db;
+      padding: 10px;
+      border-radius: 10px;
+      color: #2b6938;
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .progress {
+      height: 12px;
+      background: #d8e9e6;
+      border-radius: 9px;
+      margin: 13px 0 6px;
+      overflow: hidden;
+    }
+
+    .progress i {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: var(--orange);
+      transition: .3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .game-message {
+      position: absolute;
+      z-index: 4;
+      bottom: 24px;
+      left: calc(50% - 140px);
+      transform: translateX(-50%);
+      background: #173b2ce8;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      white-space: nowrap;
+    }
+
+    /* 俯視積木工作臺 */
+    .volume-board {
+      margin: 15px auto;
+      padding: 26px;
+      background: #f7e4b4;
+      border: 10px solid #7c4a2a;
+      border-radius: 20px;
+      box-shadow: inset 0 0 0 5px #b9824b, 0 9px 0 #56311d;
+      text-align: center;
+      user-select: none;
+    }
+
+    .board-title {
+      font: 900 24px Fredoka, 'Noto Sans TC', sans-serif;
+      margin-bottom: 16px;
+      color: #50301d;
+    }
+
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 110px);
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .stack-cell {
+      height: 130px;
+      border: 4px solid #7d4a27;
+      border-radius: 12px;
+      background: #e7c183;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 10px;
+      transition: transform .12s, filter .12s, background .2s;
+    }
+
+    .stack-cell:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+
+    .stack-cell:active {
+      transform: translateY(1px);
+    }
+
+    .stack-cell.full {
+      background: #d9b06e;
+      border-color: #2b6938;
+    }
+
+    .blocks {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 3px;
+    }
+
+    .block {
+      display: block;
+      width: 56px;
+      height: 25px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #ffcf53 0 35%, #e28b2c 35% 65%, #ad541e 65%);
+      border: 2px solid #7b3a1e;
+      box-shadow: inset 4px 3px #ffe383;
+      animation: popBlock .18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popBlock {
+      0% { transform: scale(0.7); opacity: 0.5; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .stack-cell b {
+      position: absolute;
+      right: 8px;
+      top: 5px;
+      color: #68401f;
+      font-size: 16px;
+      font-family: Fredoka, sans-serif;
+    }
+
+    .stack-cell.full b {
+      color: #20623e;
+    }
+
+    .volume-board p {
+      margin: 14px 0 0;
+      font-weight: 700;
+      color: #68401f;
+      font-size: 14px;
+    }
+
+    /* 觸控與操作模式切換列 (兼顧桌機右鍵與手機點按) */
+    .board-tools {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      border: 2px solid #7d4a27;
+      background: #fffdf5;
+      color: #50301d;
+      border-radius: 10px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: .15s;
+    }
+
+    .tool-btn.active {
+      background: #7d4a27;
+      color: #fffdf5;
+    }
+
+    /* =========================================
+       完成頁面 (#finish)
+       ========================================= */
+    .finish-screen {
+      padding: 15vh 16px;
+      background: radial-gradient(circle at top, #fff6ab, #76c9ef 65%);
+    }
+
+    .trophy {
+      font-size: 80px;
+      animation: bounce 1.5s infinite ease-in-out;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .reward {
+      margin: 26px;
+      background: #e7f7e7;
+      border: 2px solid #b5e3b5;
+      border-radius: 14px;
+      padding: 15px;
+      color: #27653f;
+      font-size: 18px;
+    }
+
+    /* =========================================
+       教師後台登入與儀表板 (#login, #admin)
+       ========================================= */
+    .login-screen {
+      display: none;
+      place-items: center;
+    }
+
+    .login-screen.active {
+      display: grid;
+    }
+
+    .login-card {
+      width: min(430px, 100%);
+      box-shadow: 0 8px 0 #c5d9dc;
+    }
+
+    .login-card form {
+      text-align: left;
+    }
+
+    .login-card .primary {
+      width: 100%;
+    }
+
+    .login-hint {
+      margin-top: 14px;
+      padding: 10px;
+      background: #eef6f7;
+      border-radius: 10px;
+      font-size: 12px;
+      color: #55717c;
+      text-align: center;
+    }
+
+    .error {
+      min-height: 20px;
+      color: #b5433d;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .admin-screen {
+      background: #f3f7f8;
+      padding: 32px max(24px, 6vw);
+    }
+
+    .admin-head {
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .admin-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .outline {
+      background: white;
+      border: 2px solid #62a778;
+      color: #267143;
+      font-size: 14px;
+      padding: 10px 15px;
+    }
+
+    .outline:hover {
+      background: #eef8f1;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin: 30px 0;
+    }
+
+    .metric {
+      background: white;
+      border-radius: 15px;
+      padding: 18px;
+      border-top: 5px solid var(--green);
+      box-shadow: 0 3px 12px #7893a122;
+    }
+
+    .metric span {
+      display: block;
+      color: #61737c;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .metric b {
+      display: block;
+      margin: 6px 0;
+      font: 700 34px Fredoka, sans-serif;
+      color: var(--ink);
+    }
+
+    .metric small {
+      color: #4e9d65;
+      font-weight: 700;
+    }
+
+    .records {
+      background: white;
+      border-radius: 17px;
+      padding: 20px;
+      box-shadow: 0 3px 12px #7893a118;
+    }
+
+    .records-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .danger {
+      background: #fff1ef;
+      color: #b5433d;
+      font-size: 13px;
+      padding: 9px 14px;
+      border: 1px solid #f5c6c2;
+    }
+
+    .danger:hover {
+      background: #ffe2de;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #e4ebec;
+      vertical-align: top;
+    }
+
+    th {
+      color: #66808a;
+      white-space: nowrap;
+      background: #f9fbfb;
+    }
+
+    .empty {
+      text-align: center;
+      color: #83969a;
+      padding: 42px !important;
+    }
+
+    /* =========================================
+       自訂通知與確認視窗 (取代 alert / confirm)
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 50, 68, 0.55);
+      display: none;
+      place-items: center;
+      z-index: 999;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active {
+      display: grid;
+    }
+
+    .modal-box {
+      background: #fffdf5;
+      border: 4px solid white;
+      border-radius: 20px;
+      padding: 26px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+
+    .modal-box h3 {
+      margin-top: 0;
+      color: var(--ink);
+    }
+
+    .modal-box p {
+      color: #55717c;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    /* =========================================
+       響應式設計 (RWD)
+       ========================================= */
+    @media (max-width: 720px) {
+      .hero-screen {
+        padding: 7vh 18px;
+      }
+
+      .hero-card, .form-card {
+        padding: 28px 20px;
+      }
+
+      .likert {
+        gap: 4px;
+      }
+
+      .likert span {
+        max-width: 65px;
+        font-size: 11px;
+      }
+
+      #gameCanvas {
+        padding: 86px 10px 225px;
+      }
+
+      .mission {
+        left: 10px;
+        right: 10px;
+        top: auto;
+        bottom: 10px;
+        width: auto;
+        padding: 12px 14px;
+      }
+
+      .mission .guide {
+        font-size: 32px;
+      }
+
+      .game-message {
+        left: 50%;
+        bottom: auto;
+        top: 74px;
+        font-size: 13px;
+        padding: 8px 14px;
+        max-width: 92vw;
+        white-space: normal;
+      }
+
+      .hud.top {
+        left: 12px;
+        right: 12px;
+        top: 12px;
+      }
+
+      .hud.top h2 {
+        font-size: 19px;
+      }
+
+      .scorebar {
+        padding: 8px 12px;
+        font-size: 15px;
+      }
+
+      .form-screen {
+        padding: 22px 10px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .volume-board {
+        padding: 15px;
+        border-width: 7px;
+      }
+
+      .stack-grid {
+        grid-template-columns: repeat(3, 84px);
+        gap: 8px;
+      }
+
+      .stack-cell {
+        height: 105px;
+        padding: 6px;
+      }
+
+      .block {
+        width: 44px;
+        height: 20px;
+      }
+
+      .board-title {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="app">
+    <!-- 1. 首頁 (#welcome) -->
+    <section class="screen hero-screen active" id="welcome">
+      <div class="sun"></div>
+      <div class="cloud c1"></div>
+      <div class="cloud c2"></div>
+      <div class="hero-card">
+        <div class="logo-cube">▦</div>
+        <p class="eyebrow">MATHEMATICS ADVENTURE</p>
+        <h1>方塊體積冒險</h1>
+        <p class="lead">動手堆疊方塊，觀察長、寬、高，完成你的第一座體積積木塔！</p>
+        <div class="info-chips">
+          <span>▣ 約 12 分鐘</span>
+          <span>▣ 國小高年級～國中</span>
+          <span>▣ 第一關：體積積木師</span>
+        </div>
+        <button class="primary" data-go="pretest">開始冒險 <b>→</b></button>
+        <button class="text-btn" id="adminEntry">教師後台 ↗</button>
+      </div>
+      <div class="grass"></div>
+    </section>
+
+    <!-- 2. 前測小調查 (#pretest) -->
+    <section class="screen form-screen" id="pretest">
+      <div class="form-card">
+        <span class="step">步驟 1 / 3</span>
+        <h2>冒險前小調查</h2>
+        <p>沒有對錯，請依照你現在的想法作答。資料只用於學習成效分析。</p>
+        <form id="preForm">
+          <label>
+            你的代號（可使用暱稱）
+            <input required name="alias" maxlength="16" placeholder="例如：小方塊" />
+          </label>
+          <fieldset>
+            <legend>我喜歡學習數學。</legend>
+            <div class="likert">
+              <span>非常不同意</span>
+              <div class="radios" data-name="enjoyBefore"></div>
+              <span>非常同意</span>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>我對「體積」的計算有信心。</legend>
+            <div class="likert">
+              <span>非常不同意</span>
+              <div class="radios" data-name="confidenceBefore"></div>
+              <span>非常同意</span>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>我覺得用不同媒介（如遊戲、影片）學習，會讓我更想投入。</legend>
+            <div class="likert">
+              <span>非常不同意</span>
+              <div class="radios" data-name="mediaBefore"></div>
+              <span>非常同意</span>
+            </div>
+          </fieldset>
+          <label>
+            請算一算：長 2 格、寬 3 格、高 4 格的積木，體積是多少立方格？
+            <input required type="number" name="knowledgeBefore" min="0" placeholder="填入數字" />
+          </label>
+          <button class="primary" type="submit">進入積木工作臺 →</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. 體積積木互動遊戲 (#game) -->
+    <section class="screen game-screen" id="game">
+      <div id="gameCanvas"></div>
+      <header class="hud top">
+        <div>
+          <span class="level-tag">LEVEL 1</span>
+          <h2>3 × 3 × 3 體積積木塔</h2>
+        </div>
+        <div class="scorebar">🧱 <b id="tilled">0</b> / 27</div>
+      </header>
+      <aside class="hud mission">
+        <div class="guide">🧱</div>
+        <h3>積木師的委託</h3>
+        <p>在 <b>3 × 3</b> 的底面上，每一格疊到 <b>3</b> 層，完成一座立方體積木塔。</p>
+        <div class="formula">體積 = 長 × 寬 × 高<br />3 × 3 × 3 = 27 立方格</div>
+        <div class="progress"><i id="progressFill"></i></div>
+        <small id="progressText">已放置 0 / 27 個積木</small>
+      </aside>
+      <div id="gameMessage" class="game-message">左鍵放上積木；右鍵移除最上層積木。</div>
+    </section>
+
+    <!-- 4. 後測小調查 (#posttest) -->
+    <section class="screen form-screen" id="posttest">
+      <div class="form-card">
+        <span class="step">步驟 3 / 3</span>
+        <h2>冒險後小調查</h2>
+        <p>謝謝你的努力！再花一分鐘分享這次的感受吧。</p>
+        <form id="postForm">
+          <fieldset>
+            <legend>完成這個關卡後，我喜歡學習數學。</legend>
+            <div class="likert">
+              <span>非常不同意</span>
+              <div class="radios" data-name="enjoyAfter"></div>
+              <span>非常同意</span>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>現在我對體積計算更有信心。</legend>
+            <div class="likert">
+              <span>非常不同意</span>
+              <div class="radios" data-name="confidenceAfter"></div>
+              <span>非常同意</span>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>我覺得用這種遊戲式媒介學習，讓我更願意主動學習。</legend>
+            <div class="likert">
+              <span>非常不同意</span>
+              <div class="radios" data-name="mediaAfter"></div>
+              <span>非常同意</span>
+            </div>
+          </fieldset>
+          <label>
+            請算一算：長 3 格、寬 3 格、高 2 格的積木，體積是多少立方格？
+            <input required type="number" name="knowledgeAfter" min="0" placeholder="填入數字" />
+          </label>
+          <label>
+            這次活動中，你最喜歡或最想改進的是？（選填）
+            <textarea name="comment" rows="3" placeholder="寫下你的想法…"></textarea>
+          </label>
+          <button class="primary" type="submit">完成並查看成果 ✦</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 5. 完成畫面 (#finish) -->
+    <section class="screen finish-screen" id="finish">
+      <div class="finish-card">
+        <div class="trophy">🏆</div>
+        <p class="eyebrow">MISSION COMPLETE</p>
+        <h2>你完成了體積積木塔！</h2>
+        <p id="finishMessage" class="lead"></p>
+        <div class="reward">獲得稱號：<b>體積積木建築師</b></div>
+        <button class="primary" id="replayBtn">再玩一次</button>
+      </div>
+    </section>
+
+    <!-- 6. 教師後台登入 (#login) -->
+    <section class="screen login-screen" id="login">
+      <div class="login-card">
+        <div class="logo-cube">▦</div>
+        <p class="eyebrow">TEACHER ONLY</p>
+        <h2>教師後台登入</h2>
+        <form id="loginForm">
+          <label>
+            帳號
+            <input required name="username" autocomplete="username" placeholder="請輸入教師帳號" />
+          </label>
+          <label>
+            密碼
+            <input required type="password" name="password" autocomplete="current-password" placeholder="請輸入密碼" />
+          </label>
+          <p id="loginError" class="error"></p>
+          <button class="primary" type="submit">登入後台</button>
+          <button type="button" class="text-btn" data-go="welcome">返回首頁</button>
+        </form>
+        <div class="login-hint">
+          展示測試帳密：帳號 <b>214952014</b> / 密碼 <b>0103</b>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. 教師數據儀表板 (#admin) -->
+    <section class="screen admin-screen" id="admin">
+      <header class="admin-head">
+        <button class="back" data-go="welcome">← 回首頁</button>
+        <div>
+          <p class="eyebrow">TEACHER DASHBOARD</p>
+          <h2>學習數據後台</h2>
+        </div>
+        <div class="admin-actions">
+          <button class="outline" id="exportBtn">下載 CSV</button>
+          <button class="outline" id="logoutBtn">登出</button>
+        </div>
+      </header>
+      <div class="dashboard" id="dashboard"></div>
+      <section class="records">
+        <div class="records-head">
+          <h3>作答紀錄（本機瀏覽器保存）</h3>
+          <button class="danger" id="clearBtn">清除全部資料</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>代號</th>
+                <th>時間</th>
+                <th>關卡</th>
+                <th>前測 (正解24)</th>
+                <th>後測 (正解18)</th>
+                <th>熱誠變化</th>
+                <th>媒介感受變化</th>
+                <th>回饋</th>
+              </tr>
+            </thead>
+            <tbody id="recordRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- 自訂確認與提示對話框（替代原生 alert / confirm） -->
+  <div class="modal-backdrop" id="customModal">
+    <div class="modal-box">
+      <h3 id="modalTitle">提示</h3>
+      <p id="modalMessage"></p>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================
+    // 核心工具函式與狀態管理
+    // =========================================
+    const $ = s => document.querySelector(s);
+    const $$ = s => document.querySelectorAll(s);
+    const storeKey = 'volumeAdventureRecords';
+    let learner = {};
+
+    // 讀取與寫入 localStorage
+    const getRecords = () => {
+      try {
+        return JSON.parse(localStorage.getItem(storeKey) || '[]');
+      } catch (e) {
+        return [];
+      }
+    };
+    const saveRecords = data => localStorage.setItem(storeKey, JSON.stringify(data));
+
+    // 自訂對話框工具（取代原生 alert 與 confirm）
+    function showDialog({ title = '提示', message = '', isConfirm = false, onConfirm = null }) {
+      $('#modalTitle').textContent = title;
+      $('#modalMessage').textContent = message;
+      const actions = $('#modalActions');
+      actions.innerHTML = '';
+
+      if (isConfirm) {
+        const cancelBtn = document.createElement('button');
+        cancelBtn.className = 'outline';
+        cancelBtn.textContent = '取消';
+        cancelBtn.onclick = () => $('#customModal').classList.remove('active');
+
+        const okBtn = document.createElement('button');
+        okBtn.className = 'danger';
+        okBtn.textContent = '確定清除';
+        okBtn.onclick = () => {
+          $('#customModal').classList.remove('active');
+          if (onConfirm) onConfirm();
+        };
+
+        actions.append(cancelBtn, okBtn);
+      } else {
+        const okBtn = document.createElement('button');
+        okBtn.className = 'primary';
+        okBtn.textContent = '知道了';
+        okBtn.style.padding = '10px 22px';
+        okBtn.onclick = () => $('#customModal').classList.remove('active');
+        actions.append(okBtn);
+      }
+
+      $('#customModal').classList.add('active');
+    }
+
+    // 單頁畫面切換控制
+    function showScreen(id) {
+      $$('.screen').forEach(s => s.classList.remove('active'));
+      const target = $('#' + id);
+      if (target) target.classList.add('active');
+      window.scrollTo(0, 0);
+      if (id === 'admin') renderAdmin();
+    }
+
+    // 初始化 Likert 1-5 量表選項
+    function initLikert() {
+      $$('.radios').forEach(container => {
+        const name = container.dataset.name;
+        container.innerHTML = [1, 2, 3, 4, 5].map(val =>
+          `<label title="${val} 分">
+            <input required type="radio" name="${name}" value="${val}" />
+            ${val}
+          </label>`
+        ).join('');
+      });
+    }
+    initLikert();
+
+    // 綁定通用導覽按鈕
+    $$('[data-go]').forEach(btn => {
+      btn.onclick = () => showScreen(btn.dataset.go);
+    });
+
+    // =========================================
+    // 教師後台登入驗證
+    // =========================================
+    $('#adminEntry').onclick = () => {
+      $('#loginError').textContent = '';
+      showScreen('login');
+    };
+
+    $('#loginForm').onsubmit = e => {
+      e.preventDefault();
+      const formData = Object.fromEntries(new FormData(e.target));
+      if (formData.username.trim() === '214952014' && formData.password.trim() === '0103') {
+        e.target.reset();
+        $('#loginError').textContent = '';
+        showScreen('admin');
+      } else {
+        $('#loginError').textContent = '帳號或密碼不正確，請再試一次。';
+      }
+    };
+
+    $('#logoutBtn').onclick = () => showScreen('welcome');
+
+    // =========================================
+    // 前測表單送出與啟動遊戲
+    // =========================================
+    $('#preForm').onsubmit = e => {
+      e.preventDefault();
+      learner = Object.fromEntries(new FormData(e.target));
+      showScreen('game');
+      startGame();
+    };
+
+    // =========================================
+    // 3 × 3 × 3 體積積木互動遊戲邏輯
+    // =========================================
+    function startGame() {
+      const host = $('#gameCanvas');
+      const heights = Array(9).fill(0);
+      let totalBlocks = 0;
+      let isCompleted = false;
+      let removeMode = false; // 支援觸控裝置切換「放上」或「移除」
+
+      // 重設 HUD 與訊息
+      $('#tilled').textContent = '0';
+      $('#progressFill').style.width = '0%';
+      $('#progressText').textContent = '已放置 0 / 27 個積木';
+      $('#gameMessage').textContent = '左鍵放上積木；右鍵移除最上層積木。';
+      $('#gameMessage').style.display = 'block';
+
+      // 建立俯視積木工作臺 DOM
+      host.innerHTML = `
+        <div class="volume-board">
+          <div class="board-title">俯視積木工作臺</div>
+          <div class="stack-grid" id="stackGrid"></div>
+          <p>每個格子最多可疊 3 個方塊（3 × 3 底面）</p>
+          <div class="board-tools">
+            <button type="button" class="tool-btn active" id="modeAddBtn">➕ 放上積木 (左鍵)</button>
+            <button type="button" class="tool-btn" id="modeRemoveBtn">➖ 移除積木 (右鍵)</button>
+            <button type="button" class="tool-btn" id="quickFillBtn">⚡ 一鍵疊滿測試</button>
+          </div>
+        </div>
+      `;
+
+      const grid = $('#stackGrid');
+      const modeAddBtn = $('#modeAddBtn');
+      const modeRemoveBtn = $('#modeRemoveBtn');
+
+      // 切換觸控/點擊模式
+      modeAddBtn.onclick = () => {
+        removeMode = false;
+        modeAddBtn.classList.add('active');
+        modeRemoveBtn.classList.remove('active');
+      };
+
+      modeRemoveBtn.onclick = () => {
+        removeMode = true;
+        modeRemoveBtn.classList.add('active');
+        modeAddBtn.classList.remove('active');
+      };
+
+      // 產生 9 個積木格
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'stack-cell';
+        cell.setAttribute('aria-label', `積木柱 ${i + 1}`);
+
+        // 左鍵點擊（依目前模式決定放上或移除）
+        cell.onclick = () => updateStack(i, removeMode);
+
+        // 右鍵點擊直接移除最上層積木
+        cell.oncontextmenu = e => {
+          e.preventDefault();
+          updateStack(i, true);
+        };
+
+        grid.appendChild(cell);
+      }
+
+      // 快速疊滿按鈕（方便演示或卡關輔助）
+      $('#quickFillBtn').onclick = () => {
+        if (isCompleted) return;
+        for (let i = 0; i < 9; i++) heights[i] = 3;
+        totalBlocks = 27;
+        renderBoard();
+        checkWin();
+      };
+
+      // 更新工作臺畫面
+      function renderBoard() {
+        [...grid.children].forEach((cell, idx) => {
+          const h = heights[idx];
+          const blocksHtml = Array.from({ length: h }, () => '<i class="block"></i>').join('');
+          cell.innerHTML = `<span class="blocks">${blocksHtml}</span><b>${h}</b>`;
+          cell.classList.toggle('full', h === 3);
+        });
+
+        $('#tilled').textContent = totalBlocks;
+        $('#progressFill').style.width = `${(totalBlocks / 27) * 100}%`;
+        $('#progressText').textContent = `已放置 ${totalBlocks} / 27 個積木`;
+      }
+
+      // 增減積木高度
+      function updateStack(index, isRemove) {
+        if (isCompleted) return;
+
+        if (isRemove) {
+          if (heights[index] > 0) {
+            heights[index]--;
+            totalBlocks--;
+          } else {
+            return;
+          }
+        } else {
+          if (heights[index] < 3) {
+            heights[index]++;
+            totalBlocks++;
+          } else {
+            $('#gameMessage').textContent = '這一格已經疊滿 3 層囉！試試其他格子。';
+            return;
+          }
+        }
+
+        renderBoard();
+        checkWin();
+      }
+
+      // 檢查是否達成 27 個積木目標
+      function checkWin() {
+        if (totalBlocks === 27 && !isCompleted) {
+          isCompleted = true;
+          $('#gameMessage').textContent = '🎉 任務完成！你用 27 個單位積木完成了 3 × 3 × 3 的立方體。';
+          setTimeout(() => {
+            showScreen('posttest');
+          }, 1500);
+        }
+      }
+
+      renderBoard();
+    }
+
+    // =========================================
+    // 後測表單送出與計算學習成效
+    // =========================================
+    $('#postForm').onsubmit = e => {
+      e.preventDefault();
+      const post = Object.fromEntries(new FormData(e.target));
+      const allRecords = getRecords();
+
+      const recordEntry = {
+        ...learner,
+        ...post,
+        stars: 27,
+        createdAt: new Date().toLocaleString('zh-TW', { hour12: false })
+      };
+
+      allRecords.push(recordEntry);
+      saveRecords(allRecords);
+
+      const enjoyDiff = Number(post.enjoyAfter) - Number(learner.enjoyBefore);
+      const diffText = enjoyDiff > 0
+        ? `提升了 ${enjoyDiff} 分`
+        : enjoyDiff < 0
+          ? `這次少了 ${Math.abs(enjoyDiff)} 分`
+          : '保持穩定';
+
+      $('#finishMessage').textContent =
+        `太棒了，${learner.alias}！你成功用 27 個積木搭出體積塔，學習熱誠${diffText}，繼續探索數學世界吧！`;
+
+      // 重設前後測表單以便下一位體驗
+      $('#preForm').reset();
+      $('#postForm').reset();
+      showScreen('finish');
+    };
+
+    // 再玩一次按鈕
+    $('#replayBtn').onclick = () => {
+      learner = {};
+      showScreen('welcome');
+    };
+
+    // =========================================
+    // 教師後台數據統計與匯出功能
+    // =========================================
+    const formatSigned = n => (n > 0 ? `+${n}` : `${n}`);
+    const escapeHtml = str =>
+      String(str ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[c]));
+
+    function renderAdmin() {
+      const data = getRecords();
+      const count = data.length;
+
+      const calcAvgDiff = key => {
+        if (!count) return '—';
+        const sum = data.reduce((acc, item) => acc + (Number(item[key + 'After']) - Number(item[key + 'Before'])), 0);
+        const avg = (sum / count).toFixed(1);
+        return Number(avg) > 0 ? `+${avg}` : avg;
+      };
+
+      const preCorrectRate = count
+        ? Math.round((data.filter(x => Number(x.knowledgeBefore) === 24).length / count) * 100) + '%'
+        : '—';
+
+      const postCorrectRate = count
+        ? Math.round((data.filter(x => Number(x.knowledgeAfter) === 18).length / count) * 100) + '%'
+        : '—';
+
+      $('#dashboard').innerHTML = `
+        <div class="metric">
+          <span>完成學習人數</span>
+          <b>${count}</b>
+          <small>本瀏覽器的完整前後測</small>
+        </div>
+        <div class="metric">
+          <span>前測體積答對率</span>
+          <b>${preCorrectRate}</b>
+          <small>題目：2 × 3 × 4 = 24</small>
+        </div>
+        <div class="metric">
+          <span>後測體積答對率</span>
+          <b>${postCorrectRate}</b>
+          <small>題目：3 × 3 × 2 = 18</small>
+        </div>
+        <div class="metric">
+          <span>學習熱誠變化</span>
+          <b>${calcAvgDiff('enjoy')}</b>
+          <small>平均前後測差值</small>
+        </div>
+        <div class="metric">
+          <span>遊戲媒介投入感</span>
+          <b>${calcAvgDiff('media')}</b>
+          <small>平均前後測差值</small>
+        </div>
+        <div class="metric">
+          <span>體積計算信心</span>
+          <b>${calcAvgDiff('confidence')}</b>
+          <small>平均前後測差值</small>
+        </div>
+      `;
+
+      $('#recordRows').innerHTML = count
+        ? data.slice().reverse().map(x => `
+            <tr>
+              <td><b>${escapeHtml(x.alias)}</b></td>
+              <td>${escapeHtml(x.createdAt)}</td>
+              <td>${x.stars || 27}/27 🧱</td>
+              <td>${Number(x.knowledgeBefore) === 24 ? '✅' : '❌'} ${escapeHtml(x.knowledgeBefore)}</td>
+              <td>${Number(x.knowledgeAfter) === 18 ? '✅' : '❌'} ${escapeHtml(x.knowledgeAfter)}</td>
+              <td>${formatSigned(Number(x.enjoyAfter) - Number(x.enjoyBefore))}</td>
+              <td>${formatSigned(Number(x.mediaAfter) - Number(x.mediaBefore))}</td>
+              <td>${escapeHtml(x.comment || '—')}</td>
+            </tr>
+          `).join('')
+        : '<tr><td class="empty" colspan="8">尚無本機作答資料，請先完成一次學生冒險流程。</td></tr>';
+    }
+
+    // 清除全部資料
+    $('#clearBtn').onclick = () => {
+      const data = getRecords();
+      if (!data.length) {
+        showDialog({ title: '提示', message: '目前沒有可清除的資料。' });
+        return;
+      }
+      showDialog({
+        title: '確認清除資料',
+        message: '確定要清除這個瀏覽器中的所有學生作答紀錄嗎？此動作無法復原。',
+        isConfirm: true,
+        onConfirm: () => {
+          localStorage.removeItem(storeKey);
+          renderAdmin();
+        }
+      });
+    };
+
+    // 下載 CSV 檔案
+    $('#exportBtn').onclick = () => {
+      const data = getRecords();
+      if (!data.length) {
+        showDialog({ title: '無法匯出', message: '目前沒有任何作答資料可供下載。' });
+        return;
+      }
+
+      const headers = [
+        'alias', 'createdAt', 'stars',
+        'enjoyBefore', 'enjoyAfter',
+        'confidenceBefore', 'confidenceAfter',
+        'mediaBefore', 'mediaAfter',
+        'knowledgeBefore', 'knowledgeAfter',
+        'comment'
+      ];
+
+      const headerLabels = [
+        '代號', '完成時間', '完成積木數',
+        '前測_喜歡數學', '後測_喜歡數學',
+        '前測_體積信心', '後測_體積信心',
+        '前測_媒介投入', '後測_媒介投入',
+        '前測_計算題(正解24)', '後測_計算題(正解18)',
+        '意見回饋'
+      ];
+
+      const csvRows = [
+        headerLabels.join(','),
+        ...data.map(row =>
+          headers.map(key => `"${String(row[key] ?? '').replaceAll('"', '""')}"`).join(',')
+        )
+      ];
+
+      const csvContent = '\ufeff' + csvRows.join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `方塊體積冒險_學習數據_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    };
+  </script>
+</body>
+</html>
